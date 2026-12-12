@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>AI Pixel Box</title>
+
+<style>
+
+/* =====================================================
+   1. GLOBAL WEBSITE DESIGN
+   ===================================================== */
+
+:root {
+    --led-color: #38bdf8;
+    --background: #080e19;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    background: var(--background);
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+main {
+    max-width: 900px;
+    margin: auto;
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    letter-spacing: 5px;
+    margin: 10px 0;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 18px;
+}
+
+.cloudflare {
+    color: #fb923c;
+    font-weight: bold;
+}
+
+
+/* =====================================================
+   2. VIRTUAL LED MATRIX
+   ===================================================== */
+
+#matrix {
+
+    /* Create exactly 13 columns. */
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+
+    gap: 9px;
+
+    width: min(100%, 580px);
+
+    padding: 22px;
+    margin: 18px auto;
+
+    background: #030712;
+
+    border: 1px solid #334155;
+    border-radius: 20px;
+}
+
+/* Individual LED - OFF */
+
+.pixel {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #202c3c;
+
+    transition: background 0.2s;
+}
+
+/* Individual LED - ON */
+
+.pixel.on {
+    background: var(--led-color);
+
+    box-shadow:
+        0 0 12px var(--led-color),
+        0 0 24px var(--led-color);
+}
+
+
+/* =====================================================
+   3. INPUT AND BUTTON DESIGN
+   ===================================================== */
+
+input[type="text"] {
+    width: 100%;
+    padding: 14px;
+    margin: 6px 0;
+
+    background: #172033;
+    color: white;
+
+    border: 1px solid #334155;
+    border-radius: 10px;
+
+    font-size: 18px;
+}
+
+button {
+    padding: 12px 18px;
+    margin: 4px;
+
+    color: white;
+    background: #253247;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: wait;
+}
+
+#generate {
+    width: 100%;
+    background: #0284c7;
+    font-size: 18px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+
+/* =====================================================
+   4. PERFORMANCE INFORMATION
+   ===================================================== */
+
+#status {
+    color: #86efac;
+    margin: 12px;
+    min-height: 24px;
+    overflow-wrap: anywhere;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.metric {
+    background: #111827;
+    border-radius: 10px;
+    padding: 12px 5px;
+}
+
+.metric span {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.metric strong {
+    font-size: 20px;
+}
+
+.color-button {
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+    padding: 0;
+
+    border: 2px solid #64748b;
+}
+
+footer {
+    color: #64748b;
+    font-size: 13px;
+    margin: 12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+    <!-- Project title -->
+
+    <h1>AI PIXEL BOX</h1>
+
+    <div class="subtitle">
+        Turn words into physical art.
+    </div>
+
+    <p class="cloudflare">
+        Powered by Cloudflare Workers AI
+    </p>
+
+
+    <!-- Virtual LED matrix -->
+
+    <div id="matrix"></div>
+
+
+    <!-- Live AI performance information -->
+
+    <div class="metrics">
+
+        <div class="metric">
+
+            <span>ACTIVE LEDS</span>
+
+            <strong id="active">
+                0 / 104
+            </strong>
+
+        </div>
+
+        <div class="metric">
+
+            <span>AI LATENCY</span>
+
+            <strong id="latency">
+                --
+            </strong>
+
+        </div>
+
+        <div class="metric">
+
+            <span>NEURONS</span>
+
+            <strong id="neurons">
+                --
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- User artwork description -->
+
+    <form id="artForm">
+
+        <input
+            type="text"
+            id="prompt"
+            placeholder="What would you like to draw?"
+            maxlength="300"
+            autocomplete="off"
+            required
+        >
+
+        <button id="generate" type="submit">
+            Generate AI Artwork
+        </button>
+
+    </form>
+
+
+    <!-- Quick AI artwork requests -->
+
+    <div class="controls">
+
+        <button onclick="example('Draw a cat')">
+            Cat
+        </button>
+
+        <button onclick="example('Draw a heart')">
+            Heart
+        </button>
+
+        <button onclick="example('Draw a robot')">
+            Robot
+        </button>
+
+        <button onclick="example('Draw a lightning bolt')">
+            Lightning
+        </button>
+
+        <button onclick="example('Draw a smiling face')">
+            Smile
+        </button>
+
+        <button onclick="example('Draw a flower')">
+            Flower
+        </button>
+
+        <button onclick="example('Draw a house')">
+            House
+        </button>
+
+        <button onclick="example('Draw a Christmas tree')">
+            Christmas Tree
+        </button>
+
+    </div>
+
+
+    <!-- Hardware and display controls -->
+
+    <div class="controls">
+
+        <button onclick="execute('/api/test', 'POST')">
+            Hardware Test
+        </button>
+
+        <button onclick="execute('/api/clear', 'POST')">
+            Clear
+        </button>
+
+        <button onclick="fullscreen()">
+            Full Screen
+        </button>
+
+    </div>
+
+
+    <!-- Monitor LED colors -->
+
+    <div class="controls">
+
+        <span>Monitor color:</span>
+
+        <button class="color-button"
+                aria-label="Blue"
+                style="background:#38bdf8"
+                onclick="setColor('#38bdf8')">
+        </button>
+
+        <button class="color-button"
+                aria-label="Green"
+                style="background:#22c55e"
+                onclick="setColor('#22c55e')">
+        </button>
+
+        <button class="color-button"
+                aria-label="Red"
+                style="background:#f43f5e"
+                onclick="setColor('#f43f5e')">
+        </button>
+
+        <button class="color-button"
+                aria-label="Yellow"
+                style="background:#fbbf24"
+                onclick="setColor('#fbbf24')">
+        </button>
+
+        <button class="color-button"
+                aria-label="Purple"
+                style="background:#c084fc"
+                onclick="setColor('#c084fc')">
+        </button>
+
+        <button class="color-button"
+                aria-label="White"
+                style="background:#ffffff"
+                onclick="setColor('#ffffff')">
+        </button>
+
+    </div>
+
+
+    <!-- Display application status and errors -->
+
+    <div id="status">
+        Ready to create artwork.
+    </div>
+
+
+    <footer>
+        Cloudflare Workers AI |
+        Arduino UNO Q |
+        Physical AI
+    </footer>
+
+</main>
+
+
+<script>
+
+// =====================================================
+// 1. INITIALIZE THE DISPLAY
+// =====================================================
+
+const matrix =
+    document.getElementById("matrix");
+
+const promptInput =
+    document.getElementById("prompt");
+
+const statusBox =
+    document.getElementById("status");
+
+// Prevent overlapping AI requests.
+let busy = false;
+
+
+// Create exactly 104 virtual LED elements.
+
+for (let i = 0; i < 104; i++) {
+
+    const led =
+        document.createElement("div");
+
+    led.className = "pixel";
+
+    matrix.appendChild(led);
+}
+
+
+// =====================================================
+// 2. RENDER THE VIRTUAL LED MATRIX
+// =====================================================
+
+function renderMatrix(rows) {
+
+    // Verify that the matrix contains 8 rows
+    // and 13 columns.
+
+    if (
+        !Array.isArray(rows) ||
+        rows.length !== 8 ||
+        !rows.every(row =>
+            Array.isArray(row) &&
+            row.length === 13
+        )
+    ) {
+
+        throw new Error(
+            "Invalid LED matrix"
+        );
+    }
+
+    // Convert the two-dimensional matrix
+    // into 104 individual brightness values.
+
+    const pixels = rows.flat();
+
+    let active = 0;
+
+    pixels.forEach((brightness, index) => {
+
+        const led = matrix.children[index];
+
+        // Brightness above zero means LED ON.
+
+        led.classList.toggle(
+            "on",
+            brightness > 0
+        );
+
+        // Count illuminated LEDs.
+
+        if (brightness > 0) {
+
+            active++;
+        }
+    });
+
+    // Update the LED counter.
+
+    document.getElementById("active")
+        .textContent = active + " / 104";
+}
+
+
+// =====================================================
+// 3. COMMUNICATE WITH ARDUINO PYTHON
+// =====================================================
+
+async function execute(url, method = "GET") {
+
+    // Reject additional requests while busy.
+
+    if (busy) return;
+
+    busy = true;
+
+    const buttons =
+        document.querySelectorAll("button");
+
+    // Disable buttons during generation.
+
+    buttons.forEach(button => {
+
+        button.disabled = true;
+    });
+
+    statusBox.style.color = "#fbbf24";
+
+    statusBox.textContent =
+        "Processing your request...";
+
+    try {
+
+        // Send the request to the local Arduino
+        // Python WebUI server.
+
+        const response = await fetch(
+            url,
+            {
+                method: method,
+                cache: "no-store"
+            }
+        );
+
+        // Convert the server response to JSON.
+
+        const result = await response.json();
+
+        // Check for errors.
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || "Request failed"
+            );
+        }
+
+        // Python has already updated the physical
+        // Arduino LED matrix.
+        //
+        // Display the identical pixels on HDMI.
+
+        renderMatrix(result.pixels);
+
+
+        // Update the AI latency measurement.
+
+        document.getElementById("latency")
+            .textContent =
+                result.latency != null
+                    ? result.latency + " ms"
+                    : "--";
+
+
+        // Update actual Cloudflare AI usage.
+
+        const neurons = result.usage?.neurons;
+
+        document.getElementById("neurons")
+            .textContent =
+                neurons != null
+                    ? Number(neurons).toFixed(2)
+                    : "--";
+
+
+        // Report successful display updates.
+
+        statusBox.style.color = "#86efac";
+
+        statusBox.textContent =
+            "Both displays updated | " +
+            (result.source || "Arduino UNO Q");
+
+    } catch (error) {
+
+        // Show network or application errors.
+
+        statusBox.style.color = "#fb7185";
+
+        statusBox.textContent =
+            "Error: " + error.message;
+
+    } finally {
+
+        // Enable the controls again.
+
+        busy = false;
+
+        buttons.forEach(button => {
+
+            button.disabled = false;
+        });
+    }
+}
+
+
+// =====================================================
+// 4. GENERATE NEW AI ARTWORK
+// =====================================================
+
+function generate() {
+
+    // Read the user instruction.
+
+    const text = promptInput.value.trim();
+
+    if (!text) return;
+
+    // Send the instruction to Python.
+
+    execute(
+        "/api/generate?prompt=" +
+        encodeURIComponent(text)
+    );
+}
+
+
+// Handle the Generate button and Enter key.
+
+document.getElementById("artForm")
+    .addEventListener("submit", event => {
+
+        // Prevent the browser from reloading.
+
+        event.preventDefault();
+
+        generate();
+    });
+
+
+// =====================================================
+// 5. QUICK EXAMPLE BUTTONS
+// =====================================================
+
+function example(text) {
+
+    // Insert the selected example.
+
+    promptInput.value = text;
+
+    // Generate new artwork using Cloudflare AI.
+
+    generate();
+}
+
+
+// =====================================================
+// 6. CHANGE MONITOR LED COLOR
+// =====================================================
+
+function setColor(color) {
+
+    // Change the virtual LED color.
+    // Physical Arduino LEDs remain blue.
+
+    document.documentElement.style.setProperty(
+        "--led-color",
+        color
+    );
+}
+
+
+// =====================================================
+// 7. FULL-SCREEN PRESENTATION MODE
+// =====================================================
+
+async function fullscreen() {
+
+    try {
+
+        if (!document.fullscreenElement) {
+
+            await document.documentElement
+                .requestFullscreen();
+
+        } else {
+
+            await document.exitFullscreen();
+        }
+
+    } catch (error) {
+
+        statusBox.textContent =
+            "Press F11 for full-screen mode.";
+    }
+}
+
+</script>
+
+</body>
+
+</html>
